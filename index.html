@@ -16,7 +16,9 @@
 
 @font-face {
     font-family: "Hasti";
-    src: url("./Hasti.woff2") format("woff2");
+    src: url("./Hasti-HeavyR.otf") format("opentype");
+    font-weight: 900;
+    font-style: normal;
     font-display: swap;
 }
 
@@ -27,14 +29,15 @@
 }
 
 :root {
-    --mouse-x: 50%;
-    --mouse-y: 50%;
+    --mx: 50%;
+    --my: 50%;
 }
 
 body {
     min-height: 100vh;
     background: #090b12;
-    color: #fff;
+    color: white;
+
     font-family: "Hasti", Tahoma, sans-serif;
 
     display: flex;
@@ -46,29 +49,30 @@ body {
 }
 
 /* =====================================
-   FLUID BACKGROUND
+   FLUID CANVAS
 ===================================== */
 
 #fluidCanvas {
     position: fixed;
     inset: 0;
+
     width: 100%;
     height: 100%;
-    z-index: -2;
+
+    z-index: 0;
+    pointer-events: none;
     display: block;
-    background: #090b12;
 }
 
-/* Subtle texture */
+/* Subtle cinematic overlay */
 
-body::before {
-    content: "";
+.noise {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 1;
     pointer-events: none;
 
-    opacity: 0.13;
+    opacity: 0.12;
 
     background-image:
         repeating-linear-gradient(
@@ -99,27 +103,25 @@ body::before {
     background:
         linear-gradient(
             145deg,
-            rgba(255,255,255,0.105),
-            rgba(255,255,255,0.025) 45%,
-            rgba(255,255,255,0.065)
+            rgba(255,255,255,0.12),
+            rgba(255,255,255,0.035) 45%,
+            rgba(255,255,255,0.075)
         );
 
-    border: 1px solid rgba(255,255,255,0.17);
+    border: 1px solid rgba(255,255,255,0.19);
 
-    backdrop-filter: blur(35px) saturate(135%);
-    -webkit-backdrop-filter: blur(35px) saturate(135%);
+    backdrop-filter: blur(32px) saturate(145%);
+    -webkit-backdrop-filter: blur(32px) saturate(145%);
 
     box-shadow:
-        0 30px 100px rgba(0,0,0,0.4),
-        inset 0 1px 1px rgba(255,255,255,0.2),
-        inset 0 -1px 1px rgba(255,255,255,0.06);
+        0 30px 100px rgba(0,0,0,0.42),
+        inset 0 1px 1px rgba(255,255,255,0.24),
+        inset 0 -1px 1px rgba(255,255,255,0.07);
 
     overflow: hidden;
-
-    transition: border-color 0.4s ease;
 }
 
-/* Glass reflection */
+/* Moving glass reflection */
 
 .container::before {
     content: "";
@@ -132,30 +134,31 @@ body::before {
 
     background:
         radial-gradient(
-            500px circle at var(--mouse-x) var(--mouse-y),
-            rgba(255,255,255,0.13),
-            transparent 65%
+            420px circle at var(--mx) var(--my),
+            rgba(255,255,255,0.12),
+            transparent 70%
         );
-
 }
 
-/* Glass edge */
+/* Glass border */
 
 .container::after {
     content: "";
     position: absolute;
     inset: 0;
+
     border-radius: inherit;
     padding: 1px;
+
     pointer-events: none;
     z-index: 4;
 
     background: linear-gradient(
-        130deg,
-        rgba(255,255,255,0.4),
+        135deg,
+        rgba(255,255,255,0.45),
         transparent 30%,
         rgba(255,255,255,0.04) 65%,
-        rgba(255,255,255,0.22)
+        rgba(255,255,255,0.24)
     );
 
     -webkit-mask:
@@ -167,7 +170,7 @@ body::before {
 }
 
 /* =====================================
-   HEADER
+   CONTENT
 ===================================== */
 
 .content {
@@ -183,20 +186,21 @@ body::before {
 h1 {
     font-family: "Hasti", Tahoma, sans-serif;
     font-size: 32px;
-    font-weight: 600;
-    letter-spacing: -0.5px;
+    font-weight: 900;
 
     color: rgba(255,255,255,0.96);
 
-    margin-bottom: 9px;
+    margin-bottom: 10px;
 
-    text-shadow: 0 3px 25px rgba(255,255,255,0.12);
+    text-shadow:
+        0 3px 25px rgba(255,255,255,0.12);
 }
 
 .subtitle {
+    font-family: "Hasti", Tahoma, sans-serif;
     font-size: 15px;
-    color: rgba(255,255,255,0.61);
-    font-weight: 400;
+
+    color: rgba(255,255,255,0.65);
 }
 
 /* =====================================
@@ -211,9 +215,6 @@ iframe {
 
     border: none;
     border-radius: 14px;
-
-    position: relative;
-    z-index: 2;
 }
 
 /* =====================================
@@ -225,24 +226,25 @@ iframe {
     align-items: center;
     justify-content: space-between;
 
-    margin-top: 20px;
     direction: ltr;
+    margin-top: 20px;
 }
 
 .footer {
-    color: rgba(255,255,255,0.4);
+    color: rgba(255,255,255,0.42);
+
     font-family: Arial, sans-serif;
     font-size: 10px;
     letter-spacing: 3px;
 }
 
 /* =====================================
-   TELEGRAM LIQUID GLASS BUTTON
+   TELEGRAM GLASS BUTTON
 ===================================== */
 
 .telegram {
-    width: 43px;
-    height: 43px;
+    width: 44px;
+    height: 44px;
 
     display: flex;
     align-items: center;
@@ -255,11 +257,11 @@ iframe {
 
     background: linear-gradient(
         145deg,
-        rgba(255,255,255,0.17),
+        rgba(255,255,255,0.18),
         rgba(255,255,255,0.045)
     );
 
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.22);
 
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -268,19 +270,16 @@ iframe {
         inset 0 1px 1px rgba(255,255,255,0.25),
         0 5px 20px rgba(0,0,0,0.2);
 
-    transition:
-        transform 0.3s ease,
-        background 0.3s ease,
-        box-shadow 0.3s ease;
+    transition: all 0.3s ease;
 }
 
 .telegram:hover {
-    transform: translateY(-4px) scale(1.07);
+    transform: translateY(-4px) scale(1.08);
 
-    background: rgba(100,160,220,0.2);
+    background: rgba(75,145,205,0.23);
 
     box-shadow:
-        0 8px 30px rgba(60,140,220,0.2),
+        0 8px 30px rgba(60,140,220,0.25),
         inset 0 1px 2px rgba(255,255,255,0.4);
 }
 
@@ -295,6 +294,10 @@ iframe {
 ===================================== */
 
 @media (max-width: 500px) {
+
+    body {
+        padding: 15px;
+    }
 
     .container {
         padding: 22px 15px;
@@ -319,35 +322,28 @@ iframe {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .telegram {
-        transition: none;
-    }
-}
-
 </style>
 </head>
 
 <body>
 
-<!-- FLUID BACKGROUND -->
+<!-- BACKGROUND -->
 
 <canvas id="fluidCanvas"></canvas>
+<div class="noise"></div>
 
-<!-- MAIN GLASS CARD -->
+<!-- MAIN CARD -->
 
 <main class="container">
 
     <div class="content">
-
-        <!-- HEADER -->
 
         <header class="header">
 
             <h1>من اینا رو گوش میدم</h1>
 
             <p class="subtitle">
-                تو ام اگه خواستی گوش کن
+                توام اگه خواستی گوش کن
             </p>
 
         </header>
@@ -367,8 +363,6 @@ iframe {
             <div class="footer">
                 MADE WITH MUSIC
             </div>
-
-            <!-- TELEGRAM -->
 
             <a
                 class="telegram"
@@ -390,7 +384,7 @@ iframe {
 </main>
 
 <!-- =====================================
-     INTERACTIVE FLUID ENGINE
+     FLUID ENGINE
 ===================================== -->
 
 <script>
@@ -398,72 +392,111 @@ iframe {
 const canvas = document.getElementById("fluidCanvas");
 const ctx = canvas.getContext("2d");
 
-let width = 0;
-let height = 0;
-let dpr = 1;
+let W = 0;
+let H = 0;
+let DPR = 1;
 
 const pointer = {
     x: 0,
     y: 0,
+    targetX: 0,
+    targetY: 0,
+    vx: 0,
+    vy: 0,
     active: false
 };
 
+let time = 0;
+
+/* Fluid color fields */
+
 const blobs = [
+
     {
-        x: 0.2, y: 0.25,
-        vx: 0, vy: 0,
-        size: 0.48,
-        color: [91, 77, 158],
-        speed: 0.0007
+        x: 0.18,
+        y: 0.25,
+        sizeX: 0.55,
+        sizeY: 0.50,
+        speed: 0.00048,
+        phase: 0.3,
+        color: [92, 77, 143]
     },
+
     {
-        x: 0.75, y: 0.3,
-        vx: 0, vy: 0,
-        size: 0.42,
-        color: [55, 104, 139],
-        speed: 0.0009
+        x: 0.78,
+        y: 0.22,
+        sizeX: 0.48,
+        sizeY: 0.53,
+        speed: 0.00055,
+        phase: 2.1,
+        color: [52, 91, 130]
     },
+
     {
-        x: 0.5, y: 0.8,
-        vx: 0, vy: 0,
-        size: 0.43,
-        color: [125, 78, 123],
-        speed: 0.0006
+        x: 0.48,
+        y: 0.82,
+        sizeX: 0.57,
+        sizeY: 0.44,
+        speed: 0.00039,
+        phase: 4.2,
+        color: [121, 76, 116]
     },
+
     {
-        x: 0.9, y: 0.8,
-        vx: 0, vy: 0,
-        size: 0.38,
-        color: [52, 94, 105],
-        speed: 0.0008
+        x: 0.92,
+        y: 0.75,
+        sizeX: 0.45,
+        sizeY: 0.48,
+        speed: 0.00062,
+        phase: 5.4,
+        color: [44, 100, 111]
     }
+
 ];
+
+/* Canvas sizing */
 
 function resize() {
 
-    width = window.innerWidth;
-    height = window.innerHeight;
+    W = window.innerWidth;
+    H = window.innerHeight;
 
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
 
-    canvas.style.width = width + "px";
-    canvas.style.height = height + "px";
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
 }
 
 window.addEventListener("resize", resize);
 resize();
 
-/* Mouse position */
+/* Mouse and touch tracking */
+
+pointer.x = W / 2;
+pointer.y = H / 2;
+pointer.targetX = W / 2;
+pointer.targetY = H / 2;
 
 window.addEventListener("pointermove", e => {
 
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
+    pointer.targetX = e.clientX;
+    pointer.targetY = e.clientY;
+
+    pointer.active = true;
+
+});
+
+window.addEventListener("pointerdown", e => {
+
+    pointer.targetX = e.clientX;
+    pointer.targetY = e.clientY;
+
     pointer.active = true;
 
 });
@@ -472,173 +505,245 @@ window.addEventListener("pointerleave", () => {
     pointer.active = false;
 });
 
-/* Smooth organic fluid animation */
+/* Draw organic fluid blob */
 
-let time = 0;
+function drawBlob(blob, index, timestamp) {
 
-function drawBlob(blob, index) {
+    const t = timestamp;
 
-    const baseX = blob.x * width;
-    const baseY = blob.y * height;
+    /* Independent organic movement */
 
-    const radius = Math.max(width, height) * blob.size;
+    const baseX =
+        blob.x * W +
+        Math.sin(t * blob.speed + blob.phase) * W * 0.13 +
+        Math.cos(t * blob.speed * 0.63 + blob.phase) * W * 0.045;
 
-    const points = 48;
+    const baseY =
+        blob.y * H +
+        Math.cos(t * blob.speed * 0.8 + blob.phase) * H * 0.16 +
+        Math.sin(t * blob.speed * 0.52 + blob.phase) * H * 0.06;
 
-    const dx = pointer.x - baseX;
-    const dy = pointer.y - baseY;
+    /* Cursor influence */
+
+    const dx = baseX - pointer.x;
+    const dy = baseY - pointer.y;
 
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     const influence = pointer.active
-        ? Math.max(0, 1 - distance / 600)
+        ? Math.pow(Math.max(0, 1 - distance / 700), 2)
         : 0;
 
-    ctx.beginPath();
+    /* Move the whole color field */
 
-    for (let i = 0; i <= points; i++) {
+    const pushX = distance > 1
+        ? (dx / distance) * influence * 230
+        : 0;
 
-        const angle = (i / points) * Math.PI * 2;
+    const pushY = distance > 1
+        ? (dy / distance) * influence * 230
+        : 0;
 
-        const wave =
-            Math.sin(angle * 3 + time * blob.speed * 1000 + index) * 0.09 +
-            Math.cos(angle * 5 - time * 0.0007) * 0.055 +
-            Math.sin(angle * 2 + time * 0.0005) * 0.06;
+    const centerX = baseX + pushX;
+    const centerY = baseY + pushY;
 
-        let localRadius = radius * (1 + wave);
+    /* Distort shape according to mouse velocity */
 
-        /* Mouse physically pushes the fluid shape */
+    const velocity = Math.min(
+        Math.sqrt(pointer.vx * pointer.vx + pointer.vy * pointer.vy),
+        35
+    );
 
-        const px = baseX + Math.cos(angle) * localRadius;
-        const py = baseY + Math.sin(angle) * localRadius;
+    const stretch = influence * 0.25 + velocity * 0.003;
 
-        const vx = px - pointer.x;
-        const vy = py - pointer.y;
+    const radiusX =
+        Math.max(W, H) * blob.sizeX * (1 + stretch);
 
-        const vertexDistance = Math.sqrt(vx * vx + vy * vy);
+    const radiusY =
+        Math.max(W, H) * blob.sizeY * (1 - stretch * 0.55);
 
-        let push = 0;
-
-        if (pointer.active && vertexDistance < 300) {
-            push = Math.pow(1 - vertexDistance / 300, 2) * 85 * influence;
-        }
-
-        const finalX = px + (vertexDistance ? vx / vertexDistance * push : 0);
-        const finalY = py + (vertexDistance ? vy / vertexDistance * push : 0);
-
-        if (i === 0) {
-            ctx.moveTo(finalX, finalY);
-        } else {
-            ctx.lineTo(finalX, finalY);
-        }
-    }
-
-    ctx.closePath();
+    const rotation =
+        Math.sin(t * 0.0004 + blob.phase) * 0.5 +
+        pointer.vx * 0.0015;
 
     const color = blob.color;
 
+    ctx.save();
+
+    ctx.translate(centerX, centerY);
+    ctx.rotate(rotation);
+    ctx.scale(radiusX, radiusY);
+
+    /* Main fluid body */
+
     const gradient = ctx.createRadialGradient(
-        baseX - radius * 0.2,
-        baseY - radius * 0.2,
-        radius * 0.05,
-        baseX,
-        baseY,
-        radius
+        -0.25, -0.2, 0.03,
+        0, 0, 1.05
     );
 
     gradient.addColorStop(
         0,
-        `rgba(${color[0]},${color[1]},${color[2]},0.48)`
+        `rgba(${color[0]},${color[1]},${color[2]},0.64)`
     );
 
     gradient.addColorStop(
-        0.5,
-        `rgba(${color[0]},${color[1]},${color[2]},0.23)`
+        0.35,
+        `rgba(${color[0]},${color[1]},${color[2]},0.46)`
     );
 
     gradient.addColorStop(
-        1,
-        `rgba(${color[0]},${color[1]},${color[2]},0)`
+        0.7,
+        `rgba(${color[0]},${color[1]},${color[2]},0.17)`
     );
+
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
 
     ctx.fillStyle = gradient;
 
-    ctx.filter = "blur(35px)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.filter = "none";
+    /* Secondary liquid highlight */
+
+    const highlight = ctx.createRadialGradient(
+        0.25, -0.25, 0,
+        0.25, -0.25, 0.65
+    );
+
+    highlight.addColorStop(
+        0,
+        `rgba(${color[0] + 35},${color[1] + 30},${color[2] + 30},0.17)`
+    );
+
+    highlight.addColorStop(1, "rgba(0,0,0,0)");
+
+    ctx.fillStyle = highlight;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
 }
 
-/* Move entire color fields away from cursor */
+/* Mouse-driven fluid wake */
 
-function updateBlobs() {
+function drawMouseFluid() {
 
-    blobs.forEach(blob => {
+    if (!pointer.active) return;
 
-        const bx = blob.x * width;
-        const by = blob.y * height;
+    const velocity = Math.sqrt(
+        pointer.vx * pointer.vx +
+        pointer.vy * pointer.vy
+    );
 
-        if (pointer.active) {
+    const radius = Math.min(
+        320 + velocity * 4,
+        480
+    );
 
-            const dx = bx - pointer.x;
-            const dy = by - pointer.y;
+    ctx.save();
 
-            const distance = Math.sqrt(dx * dx + dy * dy);
+    ctx.translate(pointer.x, pointer.y);
 
-            if (distance < 550 && distance > 1) {
+    ctx.rotate(Math.atan2(pointer.vy, pointer.vx));
 
-                const force = (1 - distance / 550) * 0.0008;
+    ctx.scale(1.35, 0.85);
 
-                blob.vx += (dx / distance) * force * width;
-                blob.vy += (dy / distance) * force * height;
+    const gradient = ctx.createRadialGradient(
+        -40, -25, 0,
+        0, 0, radius
+    );
 
-            }
-        }
+    gradient.addColorStop(
+        0,
+        "rgba(95,105,165,0.28)"
+    );
 
-        blob.vx *= 0.94;
-        blob.vy *= 0.94;
+    gradient.addColorStop(
+        0.4,
+        "rgba(63,105,135,0.17)"
+    );
 
-        blob.x += blob.vx / width;
-        blob.y += blob.vy / height;
+    gradient.addColorStop(
+        0.75,
+        "rgba(107,67,128,0.08)"
+    );
 
-        /* Keep blobs inside the visible area */
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
 
-        blob.x = Math.max(-0.2, Math.min(1.2, blob.x));
-        blob.y = Math.max(-0.2, Math.min(1.2, blob.y));
+    ctx.fillStyle = gradient;
 
-    });
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
 }
 
-/* Animation loop */
+/* Main animation */
 
-let lastFrame = 0;
+let previousTime = 0;
 
 function animate(timestamp) {
 
-    const delta = Math.min(timestamp - lastFrame || 16, 32);
-    lastFrame = timestamp;
+    const delta = Math.min(
+        timestamp - previousTime || 16,
+        32
+    );
 
+    previousTime = timestamp;
     time += delta;
 
-    ctx.clearRect(0, 0, width, height);
+    /* Smooth mouse movement */
+
+    const oldX = pointer.x;
+    const oldY = pointer.y;
+
+    pointer.x += (pointer.targetX - pointer.x) * 0.13;
+    pointer.y += (pointer.targetY - pointer.y) * 0.13;
+
+    pointer.vx = (pointer.x - oldX) * 0.75;
+    pointer.vy = (pointer.y - oldY) * 0.75;
+
+    /* Base background */
+
+    ctx.clearRect(0, 0, W, H);
 
     ctx.fillStyle = "#090b12";
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, W, H);
 
-    updateBlobs();
+    /* Combine colors like fluid light */
+
+    ctx.globalCompositeOperation = "screen";
 
     blobs.forEach((blob, index) => {
-        drawBlob(blob, index);
+        drawBlob(blob, index, time);
     });
 
+    drawMouseFluid();
+
+    ctx.globalCompositeOperation = "source-over";
+
     requestAnimationFrame(animate);
+
 }
 
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    requestAnimationFrame(animate);
-} else {
-    blobs.forEach((blob, index) => drawBlob(blob, index));
-}
+requestAnimationFrame(animate);
+
+/* Glass reflection follows the mouse */
+
+const root = document.documentElement;
+
+window.addEventListener("pointermove", e => {
+
+    root.style.setProperty("--mx", e.clientX + "px");
+    root.style.setProperty("--my", e.clientY + "px");
+
+});
 
 </script>
 
