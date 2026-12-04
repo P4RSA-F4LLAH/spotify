@@ -1,751 +1,828 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a14">
 <title>من اینا رو گوش میدم</title>
+<link rel="preconnect" href="https://open.spotify.com">
+<link rel="preload" href="./Hasti-HeavyR.otf" as="font" type="font/otf" crossorigin>
 
 <style>
-
-/* =====================================
+/* =====================================================
    FONT
-===================================== */
-
+===================================================== */
 @font-face {
     font-family: "Hasti";
     src: url("./Hasti-HeavyR.otf") format("opentype");
     font-weight: 900;
     font-style: normal;
-    font-display: swap;
+    font-display: block;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-:root {
-    --mx: 50%;
-    --my: 50%;
+html, body {
+    height: 100%;
+    overflow: hidden;              /* صفحه اسکرول نمی‌خورد */
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
-    min-height: 100vh;
-    background: #090b12;
-    color: white;
-
+    height: 100vh;
+    height: 100dvh;                /* ارتفاع واقعی موبایل (با نوار مرورگر) */
+    background: #070a14;
+    color: #fff;
     font-family: "Hasti", Tahoma, sans-serif;
+    font-weight: 900;
+    font-synthesis: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
 
-    padding: 30px 16px;
-    overflow-x: hidden;
+    padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
 }
 
-/* =====================================
-   FLUID CANVAS
-===================================== */
-
-#fluidCanvas {
+/* =====================================================
+   BACKGROUND
+===================================================== */
+#fluid {
     position: fixed;
     inset: 0;
-
     width: 100%;
     height: 100%;
-
     z-index: 0;
-    pointer-events: none;
     display: block;
+    pointer-events: none;
 }
 
-/* Subtle cinematic overlay */
+/* فالبک اگر WebGL پشتیبانی نشد */
+body.no-gl {
+    background:
+        radial-gradient(60vmax 60vmax at 20% 25%, rgba(82,66,140,.55), transparent 60%),
+        radial-gradient(55vmax 55vmax at 80% 20%, rgba(36,86,120,.55), transparent 60%),
+        radial-gradient(60vmax 60vmax at 55% 85%, rgba(120,60,110,.5), transparent 60%),
+        #070a14;
+    background-size: 140% 140%;
+    animation: fallbackShift 14s ease-in-out infinite alternate;
+}
+@keyframes fallbackShift {
+    from { background-position: 0% 0%; }
+    to   { background-position: 100% 100%; }
+}
 
-.noise {
+/* دانه‌ی فیلمی ظریف */
+.grain {
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-
-    opacity: 0.12;
-
-    background-image:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255,255,255,0.025) 0px,
-            transparent 1px,
-            transparent 3px
-        );
-
-    mix-blend-mode: soft-light;
+    opacity: .07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* =====================================
-   LIQUID GLASS CARD
-===================================== */
+/* =====================================================
+   STAGE + GLASS CARD
+===================================================== */
+.stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 540px;
+    height: 100%;
+    max-height: 700px;
+    perspective: 1400px;
+    animation: enter .9s cubic-bezier(.2,.8,.2,1) backwards;
+}
+@keyframes enter {
+    from { opacity: 0; transform: translateY(24px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+}
 
-.container {
+.card {
+    --lx: 50%;
+    --ly: 30%;
+
     position: relative;
     isolation: isolate;
-
     width: 100%;
-    max-width: 610px;
+    height: 100%;
 
-    padding: 30px;
+    display: flex;
+    flex-direction: column;
 
-    border-radius: 30px;
+    padding: 26px 24px 20px;
+    border-radius: 34px;
 
     background:
-        linear-gradient(
-            145deg,
-            rgba(255,255,255,0.12),
-            rgba(255,255,255,0.035) 45%,
-            rgba(255,255,255,0.075)
-        );
+        linear-gradient(145deg,
+            rgba(255,255,255,.13) 0%,
+            rgba(255,255,255,.04) 42%,
+            rgba(255,255,255,.075) 100%);
 
-    border: 1px solid rgba(255,255,255,0.19);
-
-    backdrop-filter: blur(32px) saturate(145%);
-    -webkit-backdrop-filter: blur(32px) saturate(145%);
+    -webkit-backdrop-filter: blur(30px) saturate(165%) brightness(1.06);
+            backdrop-filter: blur(30px) saturate(165%) brightness(1.06);
 
     box-shadow:
-        0 30px 100px rgba(0,0,0,0.42),
-        inset 0 1px 1px rgba(255,255,255,0.24),
-        inset 0 -1px 1px rgba(255,255,255,0.07);
+        0 40px 90px -20px rgba(0,0,0,.55),
+        0 12px 30px rgba(0,0,0,.25),
+        inset 0 1.5px 1px rgba(255,255,255,.28),
+        inset 0 -1px 1px rgba(255,255,255,.08),
+        inset 0 0 40px rgba(255,255,255,.035);
 
+    transform-style: preserve-3d;
+    will-change: transform;
     overflow: hidden;
 }
 
-/* Moving glass reflection */
-
-.container::before {
+/* بازتاب نور که دنبال نشانگر است */
+.card::before {
     content: "";
     position: absolute;
     inset: 0;
-
     border-radius: inherit;
     pointer-events: none;
-    z-index: 3;
-
+    z-index: 5;
     background:
-        radial-gradient(
-            420px circle at var(--mx) var(--my),
-            rgba(255,255,255,0.12),
-            transparent 70%
-        );
+        radial-gradient(380px circle at var(--lx) var(--ly),
+            rgba(255,255,255,.16), rgba(255,255,255,.04) 45%, transparent 70%);
+    mix-blend-mode: soft-light;
 }
 
-/* Glass border */
-
-.container::after {
+/* لبه‌ی نورانی؛ در نزدیکی نشانگر روشن‌تر می‌شود */
+.card::after {
     content: "";
     position: absolute;
     inset: 0;
-
     border-radius: inherit;
-    padding: 1px;
-
+    padding: 1.2px;
     pointer-events: none;
-    z-index: 4;
-
-    background: linear-gradient(
-        135deg,
-        rgba(255,255,255,0.45),
-        transparent 30%,
-        rgba(255,255,255,0.04) 65%,
-        rgba(255,255,255,0.24)
-    );
-
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-
+    z-index: 6;
+    background:
+        radial-gradient(260px circle at var(--lx) var(--ly), rgba(255,255,255,.95), transparent 65%),
+        linear-gradient(135deg,
+            rgba(255,255,255,.5), rgba(255,255,255,.04) 30%,
+            rgba(255,255,255,.05) 65%, rgba(255,255,255,.3));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
-    mask-composite: exclude;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-/* =====================================
+/* نوار نور مایل که آرام روی شیشه می‌لغزد (برای موبایل هم دیده می‌شود) */
+.sheen {
+    position: absolute;
+    inset: -20%;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(115deg,
+        transparent 40%, rgba(255,255,255,.07) 49%,
+        rgba(255,255,255,.12) 50%, rgba(255,255,255,.07) 51%, transparent 60%);
+    transform: translateX(-60%);
+    animation: sheen 9s ease-in-out infinite;
+}
+@keyframes sheen {
+    0%, 12%   { transform: translateX(-60%); }
+    55%, 100% { transform: translateX(60%); }
+}
+
+/* =====================================================
    CONTENT
-===================================== */
-
-.content {
-    position: relative;
-    z-index: 2;
-}
-
+===================================================== */
 .header {
+    flex: none;
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 18px;
+    animation: rise .8s .25s cubic-bezier(.2,.8,.2,1) backwards;
 }
-
 h1 {
     font-family: "Hasti", Tahoma, sans-serif;
-    font-size: 32px;
     font-weight: 900;
-
-    color: rgba(255,255,255,0.96);
-
-    margin-bottom: 10px;
-
-    text-shadow:
-        0 3px 25px rgba(255,255,255,0.12);
+    font-size: clamp(23px, 6.4vw, 31px);
+    line-height: 1.35;
+    margin-bottom: 6px;
+    color: rgba(255,255,255,.97);
+    text-shadow: 0 4px 30px rgba(255,255,255,.14);
 }
-
 .subtitle {
     font-family: "Hasti", Tahoma, sans-serif;
-    font-size: 15px;
-
-    color: rgba(255,255,255,0.65);
+    font-weight: 900;
+    font-size: clamp(12.5px, 3.5vw, 15px);
+    color: rgba(255,255,255,.62);
 }
 
-/* =====================================
-   SPOTIFY
-===================================== */
-
-iframe {
+.player {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;                 /* مهم: پلیر باقی ارتفاع را پر می‌کند، نه بیشتر */
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(8,10,20,.35);
+    box-shadow:
+        0 0 0 1px rgba(255,255,255,.1),
+        0 14px 40px rgba(0,0,0,.3);
+    animation: rise .8s .4s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.player iframe {
     display: block;
-
     width: 100%;
-    height: 500px;
-
-    border: none;
-    border-radius: 14px;
+    height: 100%;
+    border: 0;
+    border-radius: 18px;
 }
 
-/* =====================================
+@keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* =====================================================
    BOTTOM BAR
-===================================== */
-
+===================================================== */
 .bottom-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
+    flex: none;
     direction: ltr;
-    margin-top: 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 14px;
+    animation: rise .8s .55s cubic-bezier(.2,.8,.2,1) backwards;
 }
 
 .footer {
-    color: rgba(255,255,255,0.42);
-
-    font-family: Arial, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 400;
     font-size: 10px;
-    letter-spacing: 3px;
+    letter-spacing: 3.2px;
+    color: rgba(255,255,255,.42);
+    padding-bottom: 8px;
+    white-space: nowrap;
 }
 
-/* =====================================
-   TELEGRAM GLASS BUTTON
-===================================== */
+.socials {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
 
-.telegram {
-    width: 44px;
-    height: 44px;
-
+.channel-row {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+}
 
-    border-radius: 15px;
+.channel-note {
+    direction: rtl;
+    text-align: right;
+    font-family: "Hasti", Tahoma, sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: rgba(255,255,255,.55);
+}
 
-    color: white;
+.brand {
+    font-family: "Hasti", Tahoma, sans-serif;
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 2px;
+    line-height: 1;
+    color: rgba(255,255,255,.88);
+    text-shadow: 0 2px 18px rgba(255,255,255,.18);
+    user-select: none;
+}
+
+/* دکمه‌های شیشه‌ای تلگرام */
+.tg {
+    --s: 42px;
+    flex: none;
+    width: var(--s);
+    height: var(--s);
+    display: grid;
+    place-items: center;
+    border-radius: calc(var(--s) * .36);
+    color: rgba(255,255,255,.92);
     text-decoration: none;
 
-    background: linear-gradient(
-        145deg,
-        rgba(255,255,255,0.18),
-        rgba(255,255,255,0.045)
-    );
-
-    border: 1px solid rgba(255,255,255,0.22);
-
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-
+    background: linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,255,255,.05));
+    border: 1px solid rgba(255,255,255,.24);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+            backdrop-filter: blur(16px) saturate(150%);
     box-shadow:
-        inset 0 1px 1px rgba(255,255,255,0.25),
-        0 5px 20px rgba(0,0,0,0.2);
+        inset 0 1px 1px rgba(255,255,255,.35),
+        inset 0 -6px 12px rgba(255,255,255,.04),
+        0 6px 18px rgba(0,0,0,.25);
 
-    transition: all 0.3s ease;
+    transition: transform .35s cubic-bezier(.2,.9,.3,1.3), background .3s, box-shadow .3s, color .3s;
 }
+.tg.small { --s: 34px; }
+.tg svg { width: 56%; height: 56%; fill: currentColor; transition: transform .35s cubic-bezier(.2,.9,.3,1.3); }
 
-.telegram:hover {
-    transform: translateY(-4px) scale(1.08);
-
-    background: rgba(75,145,205,0.23);
-
+.tg:hover, .tg:focus-visible {
+    transform: translateY(-4px) scale(1.09);
+    color: #fff;
+    background: linear-gradient(145deg, rgba(90,170,235,.38), rgba(60,120,200,.12));
     box-shadow:
-        0 8px 30px rgba(60,140,220,0.25),
-        inset 0 1px 2px rgba(255,255,255,0.4);
+        inset 0 1px 2px rgba(255,255,255,.5),
+        0 10px 30px rgba(60,140,225,.38);
+    outline: none;
 }
+.tg:hover svg { transform: rotate(-8deg) scale(1.05); }
+.tg:active { transform: translateY(-1px) scale(.97); }
 
-.telegram svg {
-    width: 21px;
-    height: 21px;
-    fill: currentColor;
-}
-
-/* =====================================
+/* =====================================================
    RESPONSIVE
-===================================== */
-
-@media (max-width: 500px) {
-
-    body {
-        padding: 15px;
+===================================================== */
+@media (max-width: 520px) {
+    body { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+    .stage { max-height: 660px; }
+    .card {
+        padding: 20px 14px 14px;
+        border-radius: 28px;
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+                backdrop-filter: blur(22px) saturate(160%);
     }
-
-    .container {
-        padding: 22px 15px;
-        border-radius: 24px;
-    }
-
-    h1 {
-        font-size: 27px;
-    }
-
-    .subtitle {
-        font-size: 13px;
-    }
-
-    iframe {
-        height: 450px;
-    }
-
-    .telegram {
-        width: 40px;
-        height: 40px;
-    }
+    .header { margin-bottom: 13px; }
+    .player, .player iframe { border-radius: 16px; }
+    .bottom-bar { margin-top: 11px; }
+    .tg { --s: 38px; }
+    .tg.small { --s: 31px; }
+    .socials { flex: 1 1 auto; }
+    .channel-row { max-width: 100%; }
+    .channel-note { font-size: 10px; flex: 0 1 auto; min-width: 0; }
+    .brand { font-size: 15px; }
+    .footer { letter-spacing: 1.8px; font-size: 8px; }
 }
 
+@media (max-width: 400px) { .footer { display: none; } .socials { width: 100%; } }
+
+/* گوشی در حالت افقی یا صفحه‌های کم‌ارتفاع */
+@media (max-height: 560px) {
+    body { padding-top: 8px; padding-bottom: 8px; }
+    .card { padding: 12px 14px 10px; border-radius: 22px; }
+    .header { margin-bottom: 8px; }
+    h1 { font-size: 19px; margin-bottom: 2px; }
+    .subtitle { font-size: 11px; }
+    .bottom-bar { margin-top: 8px; }
+    .tg { --s: 30px; }
+    .tg.small { --s: 26px; }
+    .socials { gap: 5px; }
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .stage, .header, .player, .bottom-bar { animation: none; }
+    .sheen { animation: none; opacity: 0; }
+    body.no-gl { animation: none; }
+}
 </style>
 </head>
 
 <body>
 
-<!-- BACKGROUND -->
+<canvas id="fluid" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
 
-<canvas id="fluidCanvas"></canvas>
-<div class="noise"></div>
-
-<!-- MAIN CARD -->
-
-<main class="container">
-
-    <div class="content">
+<main class="stage" id="stage">
+    <div class="card" id="card">
+        <div class="sheen" aria-hidden="true"></div>
 
         <header class="header">
-
             <h1>من اینا رو گوش میدم</h1>
-
-            <p class="subtitle">
-                توام اگه خواستی گوش کن
-            </p>
-
+            <p class="subtitle">توام اگه خواستی گوش کن</p>
         </header>
 
-        <!-- SPOTIFY PLAYER -->
-
-        <iframe
-            src="https://open.spotify.com/embed/playlist/0M71dMgD3HFT08FYZ98ryn?utm_source=generator"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy">
-        </iframe>
-
-        <!-- BOTTOM BAR -->
-
-        <div class="bottom-bar">
-
-            <div class="footer">
-                MADE WITH MUSIC
-            </div>
-
-            <a
-                class="telegram"
-                href="https://t.me/pfh44"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Telegram Profile">
-
-                <svg viewBox="0 0 24 24">
-                    <path d="M21.8 4.2c.2-1-.8-1.8-1.7-1.4L2.7 9.5c-1.2.5-1.1 2.2.2 2.6l4.4 1.4 1.7 5.3c.4 1.2 1.9 1.5 2.7.5l2.5-3.1 4.6 3.4c.9.7 2.2.2 2.4-.9l2.6-14.5ZM9 13l8.7-5.7c.2-.1.4.2.2.4l-7.2 6.7-.3 3.1L9 13Z"/>
-                </svg>
-
-            </a>
-
+        <div class="player" id="player">
+            <iframe
+                title="Spotify playlist"
+                src="https://open.spotify.com/embed/playlist/0M71dMgD3HFT08FYZ98ryn?utm_source=generator"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"></iframe>
         </div>
 
-    </div>
+        <div class="bottom-bar">
+            <div class="footer">MADE WITH MUSIC</div>
 
+            <div class="socials">
+                <!-- پروفایل شخصی -->
+                <div class="channel-row">
+                <span class="brand">P4RSA</span>
+                <a class="tg" href="https://t.me/pfh44" target="_blank" rel="noopener noreferrer"
+                   aria-label="Telegram profile @pfh44" title="@pfh44">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                </a>
+                </div>
+
+                <!-- کانال + متن -->
+                <div class="channel-row">
+                    <span class="channel-note">بیا ازم اسپاتیفای پریمیوم بخر (پول ندارم 💔)</span>
+                    <a class="tg small" href="https://t.me/moadabconnection" target="_blank" rel="noopener noreferrer"
+                       aria-label="Telegram channel @moadabconnection" title="@moadabconnection">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
 
-<!-- =====================================
-     FLUID ENGINE
-===================================== -->
-
+<!-- =====================================================
+     LIQUID ENGINE  (WebGL fragment shader)
+     - domain-warped simplex noise = حرکت ارگانیک مداوم
+     - trail of pointer impulses  = موج و کشیدگی مایع پشت نشانگر
+     - ghost pointer              = حرکت دائمی (مخصوصاً موبایل)
+===================================================== -->
 <script>
+(() => {
+'use strict';
 
-const canvas = document.getElementById("fluidCanvas");
-const ctx = canvas.getContext("2d");
+const canvas = document.getElementById('fluid');
+const card   = document.getElementById('card');
+const player = document.getElementById('player');
 
-let W = 0;
-let H = 0;
-let DPR = 1;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse       = matchMedia('(hover: none), (pointer: coarse)').matches;
 
-const pointer = {
-    x: 0,
-    y: 0,
-    targetX: 0,
-    targetY: 0,
-    vx: 0,
-    vy: 0,
-    active: false
-};
+const N = 24;                        // تعداد نقاط ردپا
+const SPACING = 0.03;                // فاصله‌ی نقاط ردپا
+const TAU = 1.1;                     // مدت محو شدن موج (ثانیه)
 
-let time = 0;
+/* ---------- Shaders ---------- */
+const VERT = `
+attribute vec2 aPos;
+void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }
+`;
 
-/* Fluid color fields */
+const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 
-const blobs = [
+#define N ${N}
 
-    {
-        x: 0.18,
-        y: 0.25,
-        sizeX: 0.55,
-        sizeY: 0.50,
-        speed: 0.00048,
-        phase: 0.3,
-        color: [92, 77, 143]
-    },
+uniform vec2  uRes;
+uniform float uTime;
+uniform vec4  uTrail[N];   // xy = موقعیت، zw = جابه‌جایی (محو شونده)
 
-    {
-        x: 0.78,
-        y: 0.22,
-        sizeX: 0.48,
-        sizeY: 0.53,
-        speed: 0.00055,
-        phase: 2.1,
-        color: [52, 91, 130]
-    },
+vec3 permute(vec3 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
 
-    {
-        x: 0.48,
-        y: 0.82,
-        sizeX: 0.57,
-        sizeY: 0.44,
-        speed: 0.00039,
-        phase: 4.2,
-        color: [121, 76, 116]
-    },
+float snoise(vec2 v){
+    const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+    vec2 i  = floor(v + dot(v, C.yy));
+    vec2 x0 = v - i + dot(i, C.xx);
+    vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec4 x12 = x0.xyxy + C.xxzz;
+    x12.xy -= i1;
+    i = mod(i, 289.0);
+    vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+    vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+    m = m*m; m = m*m;
+    vec3 x = 2.0 * fract(p * C.www) - 1.0;
+    vec3 h = abs(x) - 0.5;
+    vec3 ox = floor(x + 0.5);
+    vec3 a0 = x - ox;
+    m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+    vec3 g;
+    g.x  = a0.x * x0.x + h.x * x0.y;
+    g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+    return 130.0 * dot(m, g);
+}
 
-    {
-        x: 0.92,
-        y: 0.75,
-        sizeX: 0.45,
-        sizeY: 0.48,
-        speed: 0.00062,
-        phase: 5.4,
-        color: [44, 100, 111]
+float fbm(vec2 p){
+    float f = 0.62 * snoise(p);
+    p = p * 1.9 + vec2(11.7, 3.1);
+    f += 0.24 * snoise(p);
+    p = p * 2.0 + vec2(-5.3, 7.9);
+    f += 0.06 * snoise(p);
+    return f * 1.1;                     // تقریباً -1 .. 1
+}
+
+float hash(vec2 p){
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+void main(){
+    vec2 uv  = gl_FragCoord.xy / uRes;
+    float asp = uRes.x / uRes.y;
+    vec2 p   = vec2(uv.x * asp, uv.y);
+
+    /* ---- نشانگر مایع را هل می‌دهد ---- */
+    vec2  push = vec2(0.0);
+    float wake = 0.0;
+    for (int i = 0; i < N; i++){
+        vec4  t = uTrail[i];
+        vec2  d = p - t.xy;
+        float f = exp(-dot(d, d) * 34.0);          // شعاع نفوذ
+        float s = length(t.zw);
+        push += t.zw * f * 0.7;                   // جابه‌جایی در جهت حرکت
+        push += vec2(-d.y, d.x) * f * s * 0.9;     // چرخش (گردابه)
+        wake += f * s;
+    }
+    p -= push;
+
+    /* ---- جریان دائمی و ارگانیک ---- */
+    float t = uTime * 0.2;
+    vec2  b = p * 0.58;
+
+    vec2 q = vec2(
+        fbm(b + vec2(0.0, t * 1.1)),
+        fbm(b + vec2(5.2, 1.3) - vec2(t * 0.9, 0.0))
+    );
+    vec2 r = vec2(
+        fbm(b + 1.5 * q + vec2(1.7, 9.2) + t * 1.5),
+        fbm(b + 1.5 * q + vec2(8.3, 2.8) - t * 1.3)
+    );
+    float f = fbm(b + 1.6 * r + vec2(t * 0.6, -t * 0.4)) * 0.5 + 0.5;
+
+    /* ---- پالت محو و سینمایی ---- */
+    vec3 navy    = vec3(0.020, 0.030, 0.070);
+    vec3 indigo  = vec3(0.090, 0.105, 0.290);
+    vec3 violet  = vec3(0.290, 0.215, 0.470);
+    vec3 petrol  = vec3(0.075, 0.270, 0.345);
+    vec3 magenta = vec3(0.490, 0.210, 0.420);
+    vec3 teal    = vec3(0.110, 0.400, 0.410);
+
+    vec3 col = mix(navy, indigo, smoothstep(0.18, 0.72, f));
+    col = mix(col, violet,  smoothstep(0.25, 0.95, length(q)) * 0.85);
+    col = mix(col, petrol,  smoothstep(0.30, 0.95, r.x * 0.5 + 0.5) * 0.80);
+    col = mix(col, magenta, smoothstep(0.58, 1.00, r.y * 0.5 + 0.5) * 0.70);
+    col = mix(col, teal,    smoothstep(0.62, 1.00, q.y * 0.5 + 0.5) * 0.45);
+
+    /* لبه‌های روشن مایع (برق ظریف) */
+    col += pow(smoothstep(0.55, 1.0, f), 3.0) * vec3(0.080, 0.070, 0.140);
+
+    /* واکنش رنگ به سرعت نشانگر */
+    col += clamp(wake * 0.5, 0.0, 0.5) * vec3(0.075, 0.105, 0.215);
+
+    /* عمق / وینیت */
+    vec2 c = uv - 0.5;
+    col *= 1.0 - 0.52 * smoothstep(0.25, 0.95, length(c * vec2(1.0, 1.15)));
+
+    /* دیتر برای جلوگیری از باندینگ */
+    col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * (2.0 / 255.0);
+
+    gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+/* ---------- GL setup ---------- */
+let gl = null, prog = null, uRes, uTime, uTrail, running = false, rafId = 0;
+let quality = coarse ? 0.62 : 0.55;   // مقیاس رندر (نسبت به پیکسل CSS)
+
+function compile(type, src){
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+        console.warn(gl.getShaderInfoLog(s));
+        return null;
+    }
+    return s;
+}
+
+function initGL(){
+    gl = canvas.getContext('webgl', {
+        alpha: false, antialias: false, depth: false, stencil: false,
+        powerPreference: 'high-performance'
+    }) || canvas.getContext('experimental-webgl');
+    if (!gl) return false;
+
+    const vs = compile(gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return false;
+
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    uRes   = gl.getUniformLocation(prog, 'uRes');
+    uTime  = gl.getUniformLocation(prog, 'uTime');
+    uTrail = gl.getUniformLocation(prog, 'uTrail');
+    return true;
+}
+
+let W = 1, H = 1, ASP = 1;
+function resize(){
+    const cw = window.innerWidth, ch = window.innerHeight;
+    W = Math.max(2, Math.round(cw * quality));
+    H = Math.max(2, Math.round(ch * quality));
+    ASP = cw / ch;
+    canvas.width = W;
+    canvas.height = H;
+    if (gl) gl.viewport(0, 0, W, H);
+    measureCard();
+}
+
+/* ---------- Trail (ردپای نشانگر) ---------- */
+const trail = new Float32Array(N * 4);   // ارسال به GPU
+const vel0  = new Float32Array(N * 2);   // جابه‌جایی اولیه
+const born  = new Float32Array(N).fill(-1e9);
+let head = 0;
+
+function pushPoint(px, py, vx, vy, now){
+    const i = head; head = (head + 1) % N;
+    trail[i*4] = px; trail[i*4+1] = py;
+    vel0[i*2] = vx;  vel0[i*2+1] = vy;
+    born[i] = now;
+}
+
+function makeSource(){ return { x: 0, y: 0, init: false }; }
+const userSrc  = makeSource();
+const ghostSrc = makeSource();
+
+/* ورودی منبع: موقعیت جدید (فضای شیدر) + سرعت + ضریب قدرت */
+function track(src, px, py, speed, gain, now){
+    if (!src.init){ src.x = px; src.y = py; src.init = true; return; }
+    const dx = px - src.x, dy = py - src.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < SPACING) return;
+    const ux = dx / dist, uy = dy / dist;
+    const mag = Math.min(speed * 0.05, 0.1) * gain;
+    const steps = Math.min(Math.floor(dist / SPACING), 7);
+    for (let k = 0; k < steps; k++){
+        src.x += ux * SPACING; src.y += uy * SPACING;
+        pushPoint(src.x, src.y, ux * mag, uy * mag, now);
+    }
+    if (dist / SPACING > 7){ src.x = px; src.y = py; }   // جلوگیری از جا ماندن
+}
+
+/* ---------- Input ---------- */
+const user = { tx: 0.5, ty: 0.5, x: 0.5, y: 0.5, active: false, lastInput: -1e9, overPlayer: false };
+
+function onPointer(e){
+    if (e.pointerType === 'touch' || e.pointerType === 'pen' || e.pointerType === 'mouse'){
+        user.tx = e.clientX / window.innerWidth;
+        user.ty = 1 - e.clientY / window.innerHeight;
+        if (!user.active){ user.x = user.tx; user.y = user.ty; userSrc.init = false; }
+        user.active = true;
+        user.overPlayer = false;
+        user.lastInput = performance.now();
+        lightTarget.x = e.clientX; lightTarget.y = e.clientY;
+    }
+}
+window.addEventListener('pointermove', onPointer, { passive: true });
+window.addEventListener('pointerdown', onPointer, { passive: true });
+window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') user.active = false; }, { passive: true });
+window.addEventListener('pointercancel', () => { user.active = false; }, { passive: true });
+document.documentElement.addEventListener('mouseleave', () => { user.active = false; });
+
+/* موس روی iframe اسپاتیفای: رویدادها به صفحه نمی‌رسند، پس مایع خودش ادامه می‌دهد */
+player.addEventListener('mouseenter', () => { user.overPlayer = true; });
+player.addEventListener('mouseleave', () => { user.overPlayer = false; });
+
+/* ---------- Card light + tilt ---------- */
+const lightTarget = { x: innerWidth * 0.5, y: innerHeight * 0.3 };
+const light = { x: lightTarget.x, y: lightTarget.y };
+let cardRect = null;
+function measureCard(){
+    const prev = card.style.transform;
+    card.style.transform = 'none';
+    cardRect = card.getBoundingClientRect();
+    card.style.transform = prev;
+}
+let tilt = { rx: 0, ry: 0 };
+
+/* ---------- Main loop ---------- */
+let last = 0, time = 0, ghostT = 0, frameCount = 0, slowAccum = 0;
+
+function frame(now){
+    rafId = requestAnimationFrame(frame);
+
+    const dt = Math.min((now - (last || now)) / 1000, 0.05);
+    last = now;
+
+    const speedMul = reduceMotion ? 0.1 : (coarse ? 0.3 : 0.28);
+    time += dt * speedMul;
+
+    /* افت کیفیت خودکار در دستگاه‌های ضعیف */
+    if (dt > 0.034) slowAccum++; else slowAccum = Math.max(0, slowAccum - 0.5);
+    if (slowAccum > 45 && quality > 0.3){
+        quality *= 0.82; slowAccum = 0; resize();
     }
 
-];
+    const nowS = now / 1000;
 
-/* Canvas sizing */
+    if (!reduceMotion){
+        /* نشانگر واقعی */
+        if (user.active){
+            const k = 1 - Math.exp(-dt * 9);
+            const ox = user.x, oy = user.y;
+            user.x += (user.tx - user.x) * k;
+            user.y += (user.ty - user.y) * k;
+            const sp = Math.hypot((user.x - ox) * ASP, user.y - oy) / Math.max(dt, 0.001);
+            track(userSrc, user.x * ASP, user.y, sp, 1.0, nowS);
+        } else {
+            userSrc.init = false;
+        }
 
-function resize() {
+        /* نشانگر شبح: حرکت دائمی (موبایل همیشه، دسکتاپ وقتی بیکار است) */
+        const idle = (performance.now() - user.lastInput) > 2200;
+        const ghostOn = coarse || idle || user.overPlayer || !user.active;
+        if (ghostOn){
+            ghostT += dt * (coarse ? 0.3 : 0.22);
+            const gx = 0.5 + 0.36 * Math.sin(ghostT * 0.83) + 0.10 * Math.sin(ghostT * 2.1 + 1.0);
+            const gy = 0.5 + 0.32 * Math.cos(ghostT * 0.67 + 0.5) + 0.09 * Math.sin(ghostT * 1.9);
+            const gpx = gx * ASP, gpy = gy;
+            const sp = 0.4;
+            track(ghostSrc, gpx, gpy, sp, 0.45, nowS);
+            if (!user.active){ lightTarget.x = gx * innerWidth; lightTarget.y = (1 - gy) * innerHeight; }
+        } else {
+            ghostSrc.init = false;
+        }
+    }
 
-    W = window.innerWidth;
-    H = window.innerHeight;
+    /* محو شدن تدریجی ردپا */
+    for (let i = 0; i < N; i++){
+        const age = nowS - born[i];
+        const d = age > 0 ? Math.exp(-age / TAU) : 0;
+        trail[i*4+2] = vel0[i*2]   * d;
+        trail[i*4+3] = vel0[i*2+1] * d;
+    }
 
-    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (gl){
+        gl.uniform2f(uRes, W, H);
+        gl.uniform1f(uTime, time);
+        gl.uniform4fv(uTrail, trail);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
 
-    canvas.width = W * DPR;
-    canvas.height = H * DPR;
+    /* نور و کج شدن کارت */
+    if (cardRect){
+        const k = 1 - Math.exp(-dt * 9);
+        light.x += (lightTarget.x - light.x) * k;
+        light.y += (lightTarget.y - light.y) * k;
+        card.style.setProperty('--lx', (light.x - cardRect.left).toFixed(1) + 'px');
+        card.style.setProperty('--ly', (light.y - cardRect.top).toFixed(1) + 'px');
 
-    canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
-
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
+        if (!coarse && !reduceMotion){
+            const cx = cardRect.left + cardRect.width / 2;
+            const cy = cardRect.top + cardRect.height / 2;
+            const near = user.active && !user.overPlayer;
+            const tx = near ? Math.max(-1, Math.min(1, (user.tx * innerWidth - cx) / (innerWidth * 0.5))) : 0;
+            const ty = near ? Math.max(-1, Math.min(1, ((1 - user.ty) * innerHeight - cy) / (innerHeight * 0.5))) : 0;
+            tilt.ry += (tx * 4.0 - tilt.ry) * k * 0.6;
+            tilt.rx += (-ty * 3.0 - tilt.rx) * k * 0.6;
+            card.style.transform =
+                `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`;
+        }
+    }
 }
 
-window.addEventListener("resize", resize);
+function start(){ if (!running){ running = true; last = 0; rafId = requestAnimationFrame(frame); } }
+function stop(){ running = false; cancelAnimationFrame(rafId); }
+
+/* ---------- Boot ---------- */
+if (!initGL()){
+    document.body.classList.add('no-gl');
+    canvas.style.display = 'none';
+} else {
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); });
+    canvas.addEventListener('webglcontextrestored', () => { if (initGL()){ resize(); start(); } });
+}
+
+let rT;
+window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(resize, 120); });
+window.addEventListener('orientationchange', () => setTimeout(resize, 250));
 resize();
+setTimeout(measureCard, 1200);          // بعد از پایان انیمیشن ورود
 
-/* Mouse and touch tracking */
-
-pointer.x = W / 2;
-pointer.y = H / 2;
-pointer.targetX = W / 2;
-pointer.targetY = H / 2;
-
-window.addEventListener("pointermove", e => {
-
-    pointer.targetX = e.clientX;
-    pointer.targetY = e.clientY;
-
-    pointer.active = true;
-
-});
-
-window.addEventListener("pointerdown", e => {
-
-    pointer.targetX = e.clientX;
-    pointer.targetY = e.clientY;
-
-    pointer.active = true;
-
-});
-
-window.addEventListener("pointerleave", () => {
-    pointer.active = false;
-});
-
-/* Draw organic fluid blob */
-
-function drawBlob(blob, index, timestamp) {
-
-    const t = timestamp;
-
-    /* Independent organic movement */
-
-    const baseX =
-        blob.x * W +
-        Math.sin(t * blob.speed + blob.phase) * W * 0.13 +
-        Math.cos(t * blob.speed * 0.63 + blob.phase) * W * 0.045;
-
-    const baseY =
-        blob.y * H +
-        Math.cos(t * blob.speed * 0.8 + blob.phase) * H * 0.16 +
-        Math.sin(t * blob.speed * 0.52 + blob.phase) * H * 0.06;
-
-    /* Cursor influence */
-
-    const dx = baseX - pointer.x;
-    const dy = baseY - pointer.y;
-
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    const influence = pointer.active
-        ? Math.pow(Math.max(0, 1 - distance / 700), 2)
-        : 0;
-
-    /* Move the whole color field */
-
-    const pushX = distance > 1
-        ? (dx / distance) * influence * 230
-        : 0;
-
-    const pushY = distance > 1
-        ? (dy / distance) * influence * 230
-        : 0;
-
-    const centerX = baseX + pushX;
-    const centerY = baseY + pushY;
-
-    /* Distort shape according to mouse velocity */
-
-    const velocity = Math.min(
-        Math.sqrt(pointer.vx * pointer.vx + pointer.vy * pointer.vy),
-        35
-    );
-
-    const stretch = influence * 0.25 + velocity * 0.003;
-
-    const radiusX =
-        Math.max(W, H) * blob.sizeX * (1 + stretch);
-
-    const radiusY =
-        Math.max(W, H) * blob.sizeY * (1 - stretch * 0.55);
-
-    const rotation =
-        Math.sin(t * 0.0004 + blob.phase) * 0.5 +
-        pointer.vx * 0.0015;
-
-    const color = blob.color;
-
-    ctx.save();
-
-    ctx.translate(centerX, centerY);
-    ctx.rotate(rotation);
-    ctx.scale(radiusX, radiusY);
-
-    /* Main fluid body */
-
-    const gradient = ctx.createRadialGradient(
-        -0.25, -0.2, 0.03,
-        0, 0, 1.05
-    );
-
-    gradient.addColorStop(
-        0,
-        `rgba(${color[0]},${color[1]},${color[2]},0.64)`
-    );
-
-    gradient.addColorStop(
-        0.35,
-        `rgba(${color[0]},${color[1]},${color[2]},0.46)`
-    );
-
-    gradient.addColorStop(
-        0.7,
-        `rgba(${color[0]},${color[1]},${color[2]},0.17)`
-    );
-
-    gradient.addColorStop(1, "rgba(0,0,0,0)");
-
-    ctx.fillStyle = gradient;
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, Math.PI * 2);
-    ctx.fill();
-
-    /* Secondary liquid highlight */
-
-    const highlight = ctx.createRadialGradient(
-        0.25, -0.25, 0,
-        0.25, -0.25, 0.65
-    );
-
-    highlight.addColorStop(
-        0,
-        `rgba(${color[0] + 35},${color[1] + 30},${color[2] + 30},0.17)`
-    );
-
-    highlight.addColorStop(1, "rgba(0,0,0,0)");
-
-    ctx.fillStyle = highlight;
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-
+if (gl) {
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+    start();
+} else {
+    /* بدون WebGL فقط نور کارت */
+    start();
 }
 
-/* Mouse-driven fluid wake */
-
-function drawMouseFluid() {
-
-    if (!pointer.active) return;
-
-    const velocity = Math.sqrt(
-        pointer.vx * pointer.vx +
-        pointer.vy * pointer.vy
-    );
-
-    const radius = Math.min(
-        320 + velocity * 4,
-        480
-    );
-
-    ctx.save();
-
-    ctx.translate(pointer.x, pointer.y);
-
-    ctx.rotate(Math.atan2(pointer.vy, pointer.vx));
-
-    ctx.scale(1.35, 0.85);
-
-    const gradient = ctx.createRadialGradient(
-        -40, -25, 0,
-        0, 0, radius
-    );
-
-    gradient.addColorStop(
-        0,
-        "rgba(95,105,165,0.28)"
-    );
-
-    gradient.addColorStop(
-        0.4,
-        "rgba(63,105,135,0.17)"
-    );
-
-    gradient.addColorStop(
-        0.75,
-        "rgba(107,67,128,0.08)"
-    );
-
-    gradient.addColorStop(1, "rgba(0,0,0,0)");
-
-    ctx.fillStyle = gradient;
-
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-
-}
-
-/* Main animation */
-
-let previousTime = 0;
-
-function animate(timestamp) {
-
-    const delta = Math.min(
-        timestamp - previousTime || 16,
-        32
-    );
-
-    previousTime = timestamp;
-    time += delta;
-
-    /* Smooth mouse movement */
-
-    const oldX = pointer.x;
-    const oldY = pointer.y;
-
-    pointer.x += (pointer.targetX - pointer.x) * 0.13;
-    pointer.y += (pointer.targetY - pointer.y) * 0.13;
-
-    pointer.vx = (pointer.x - oldX) * 0.75;
-    pointer.vy = (pointer.y - oldY) * 0.75;
-
-    /* Base background */
-
-    ctx.clearRect(0, 0, W, H);
-
-    ctx.fillStyle = "#090b12";
-    ctx.fillRect(0, 0, W, H);
-
-    /* Combine colors like fluid light */
-
-    ctx.globalCompositeOperation = "screen";
-
-    blobs.forEach((blob, index) => {
-        drawBlob(blob, index, time);
-    });
-
-    drawMouseFluid();
-
-    ctx.globalCompositeOperation = "source-over";
-
-    requestAnimationFrame(animate);
-
-}
-
-requestAnimationFrame(animate);
-
-/* Glass reflection follows the mouse */
-
-const root = document.documentElement;
-
-window.addEventListener("pointermove", e => {
-
-    root.style.setProperty("--mx", e.clientX + "px");
-    root.style.setProperty("--my", e.clientY + "px");
-
-});
-
+})();
 </script>
-
 </body>
 </html>
