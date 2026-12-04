@@ -1,13 +1,25 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>My Playlist</title>
+<title>من اینا رو گوش میدم</title>
 
 <style>
+
+/* =====================================
+   FONT
+===================================== */
+
+@font-face {
+    font-family: "Hasti";
+    src: url("./Hasti.woff2") format("woff2");
+    font-display: swap;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -21,156 +33,90 @@
 
 body {
     min-height: 100vh;
+    background: #090b12;
+    color: #fff;
+    font-family: "Hasti", Tahoma, sans-serif;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 30px 15px;
+
+    padding: 30px 16px;
     overflow-x: hidden;
-    background: #080710;
-    color: white;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* =================================
-   LIQUID GRADIENT BACKGROUND
-================================= */
+/* =====================================
+   FLUID BACKGROUND
+===================================== */
 
-.background {
+#fluidCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    display: block;
+    background: #090b12;
+}
+
+/* Subtle texture */
+
+body::before {
+    content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
-    overflow: hidden;
-    background: #080710;
-    isolation: isolate;
-}
-
-.gradient {
-    position: absolute;
-    inset: -35%;
-    will-change: transform;
     pointer-events: none;
+
+    opacity: 0.13;
+
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,0.025) 0px,
+            transparent 1px,
+            transparent 3px
+        );
+
+    mix-blend-mode: soft-light;
 }
 
-.gradient.one {
-    background:
-        radial-gradient(ellipse at 30% 35%,
-            #8b24e8 0%, transparent 35%),
-        radial-gradient(ellipse at 75% 30%,
-            #214fe0 0%, transparent 38%),
-        radial-gradient(ellipse at 60% 75%,
-            #d0209b 0%, transparent 34%);
-
-    filter: blur(55px) saturate(160%);
-    animation: flowOne 7s ease-in-out infinite alternate;
-}
-
-.gradient.two {
-    background:
-        radial-gradient(ellipse at 35% 65%,
-            #182dc4 0%, transparent 35%),
-        radial-gradient(ellipse at 70% 55%,
-            #00a9b9 0%, transparent 30%),
-        radial-gradient(ellipse at 50% 25%,
-            #a52be0 0%, transparent 35%);
-
-    filter: blur(65px) saturate(180%);
-    opacity: 0.8;
-    animation: flowTwo 9s ease-in-out infinite alternate;
-}
-
-.gradient.three {
-    background:
-        radial-gradient(ellipse at 45% 45%,
-            #e02a91 0%, transparent 25%),
-        radial-gradient(ellipse at 75% 75%,
-            #3422c9 0%, transparent 35%);
-
-    filter: blur(75px) saturate(170%);
-    opacity: 0.65;
-    animation: flowThree 6s ease-in-out infinite alternate;
-}
-
-@keyframes flowOne {
-    0% {
-        transform: translate(-8%, -5%) rotate(0deg) scale(1);
-    }
-    50% {
-        transform: translate(10%, 8%) rotate(18deg) scale(1.15);
-    }
-    100% {
-        transform: translate(-5%, 12%) rotate(-15deg) scale(1.25);
-    }
-}
-
-@keyframes flowTwo {
-    0% {
-        transform: translate(10%, 5%) rotate(-15deg) scale(1.2);
-    }
-    50% {
-        transform: translate(-8%, -10%) rotate(20deg) scale(1);
-    }
-    100% {
-        transform: translate(5%, 12%) rotate(35deg) scale(1.3);
-    }
-}
-
-@keyframes flowThree {
-    0% {
-        transform: translate(5%, -10%) scale(1);
-    }
-    50% {
-        transform: translate(-12%, 8%) scale(1.3) rotate(25deg);
-    }
-    100% {
-        transform: translate(10%, 5%) scale(0.9) rotate(-20deg);
-    }
-}
-
-/* Mouse reactive light */
-
-.mouse-light {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(
-        circle 280px at var(--mouse-x) var(--mouse-y),
-        rgba(255,255,255,0.12),
-        rgba(130,70,255,0.08) 35%,
-        transparent 75%
-    );
-    transition: background 0.12s linear;
-}
-
-/* =================================
-   APPLE LIQUID GLASS CARD
-================================= */
+/* =====================================
+   LIQUID GLASS CARD
+===================================== */
 
 .container {
     position: relative;
     isolation: isolate;
+
     width: 100%;
     max-width: 610px;
+
     padding: 30px;
 
-    background: linear-gradient(
-        135deg,
-        rgba(255,255,255,0.16),
-        rgba(255,255,255,0.035) 45%,
-        rgba(255,255,255,0.08)
-    );
-
-    border: 1px solid rgba(255,255,255,0.24);
     border-radius: 30px;
 
-    backdrop-filter: blur(35px) saturate(180%);
-    -webkit-backdrop-filter: blur(35px) saturate(180%);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.105),
+            rgba(255,255,255,0.025) 45%,
+            rgba(255,255,255,0.065)
+        );
+
+    border: 1px solid rgba(255,255,255,0.17);
+
+    backdrop-filter: blur(35px) saturate(135%);
+    -webkit-backdrop-filter: blur(35px) saturate(135%);
 
     box-shadow:
-        0 25px 80px rgba(0,0,0,0.35),
-        inset 0 1px 1px rgba(255,255,255,0.3),
-        inset 0 -1px 1px rgba(255,255,255,0.08);
+        0 30px 100px rgba(0,0,0,0.4),
+        inset 0 1px 1px rgba(255,255,255,0.2),
+        inset 0 -1px 1px rgba(255,255,255,0.06);
 
-    transition: border-color 0.3s ease;
+    overflow: hidden;
+
+    transition: border-color 0.4s ease;
 }
 
 /* Glass reflection */
@@ -179,15 +125,37 @@ body {
     content: "";
     position: absolute;
     inset: 0;
+
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+
+    background:
+        radial-gradient(
+            500px circle at var(--mouse-x) var(--mouse-y),
+            rgba(255,255,255,0.13),
+            transparent 65%
+        );
+
+}
+
+/* Glass edge */
+
+.container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     border-radius: inherit;
     padding: 1px;
+    pointer-events: none;
+    z-index: 4;
 
     background: linear-gradient(
-        135deg,
-        rgba(255,255,255,0.55),
+        130deg,
+        rgba(255,255,255,0.4),
         transparent 30%,
-        rgba(255,255,255,0.08) 65%,
-        rgba(255,255,255,0.3)
+        rgba(255,255,255,0.04) 65%,
+        rgba(255,255,255,0.22)
     );
 
     -webkit-mask:
@@ -196,179 +164,481 @@ body {
 
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-
-    pointer-events: none;
-    z-index: 3;
 }
 
-/* Moving glass highlight */
-
-.container::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: -1;
-
-    background: radial-gradient(
-        circle 350px at var(--mouse-x) var(--mouse-y),
-        rgba(255,255,255,0.13),
-        transparent 70%
-    );
-}
-
-/* =================================
-   CONTENT
-================================= */
+/* =====================================
+   HEADER
+===================================== */
 
 .content {
     position: relative;
     z-index: 2;
 }
 
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
 h1 {
+    font-family: "Hasti", Tahoma, sans-serif;
     font-size: 32px;
-    font-weight: 700;
-    letter-spacing: -0.8px;
-    margin-bottom: 10px;
-    text-shadow: 0 2px 15px rgba(0,0,0,0.25);
+    font-weight: 600;
+    letter-spacing: -0.5px;
+
+    color: rgba(255,255,255,0.96);
+
+    margin-bottom: 9px;
+
+    text-shadow: 0 3px 25px rgba(255,255,255,0.12);
 }
 
 .subtitle {
-    color: rgba(255,255,255,0.7);
-    font-size: 14px;
-    margin-bottom: 25px;
-    letter-spacing: 0.3px;
+    font-size: 15px;
+    color: rgba(255,255,255,0.61);
+    font-weight: 400;
 }
 
-/* Spotify */
+/* =====================================
+   SPOTIFY
+===================================== */
 
 iframe {
     display: block;
+
     width: 100%;
     height: 500px;
+
     border: none;
     border-radius: 14px;
+
+    position: relative;
+    z-index: 2;
 }
 
-/* Footer */
+/* =====================================
+   BOTTOM BAR
+===================================== */
+
+.bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 20px;
+    direction: ltr;
+}
 
 .footer {
-    color: rgba(255,255,255,0.55);
+    color: rgba(255,255,255,0.4);
+    font-family: Arial, sans-serif;
     font-size: 10px;
-    margin-top: 22px;
     letter-spacing: 3px;
 }
 
-/* =================================
+/* =====================================
+   TELEGRAM LIQUID GLASS BUTTON
+===================================== */
+
+.telegram {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 15px;
+
+    color: white;
+    text-decoration: none;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.17),
+        rgba(255,255,255,0.045)
+    );
+
+    border: 1px solid rgba(255,255,255,0.2);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.25),
+        0 5px 20px rgba(0,0,0,0.2);
+
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.telegram:hover {
+    transform: translateY(-4px) scale(1.07);
+
+    background: rgba(100,160,220,0.2);
+
+    box-shadow:
+        0 8px 30px rgba(60,140,220,0.2),
+        inset 0 1px 2px rgba(255,255,255,0.4);
+}
+
+.telegram svg {
+    width: 21px;
+    height: 21px;
+    fill: currentColor;
+}
+
+/* =====================================
    RESPONSIVE
-================================= */
+===================================== */
 
 @media (max-width: 500px) {
-    body {
-        padding: 15px;
-    }
 
     .container {
-        padding: 20px 15px;
-        border-radius: 23px;
+        padding: 22px 15px;
+        border-radius: 24px;
     }
 
     h1 {
-        font-size: 25px;
+        font-size: 27px;
+    }
+
+    .subtitle {
+        font-size: 13px;
     }
 
     iframe {
         height: 450px;
     }
+
+    .telegram {
+        width: 40px;
+        height: 40px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .gradient {
-        animation: none !important;
+    .telegram {
+        transition: none;
     }
 }
+
 </style>
 </head>
 
 <body>
 
-<!-- Background -->
+<!-- FLUID BACKGROUND -->
 
-<div class="background">
+<canvas id="fluidCanvas"></canvas>
 
-    <div class="gradient one"></div>
-    <div class="gradient two"></div>
-    <div class="gradient three"></div>
+<!-- MAIN GLASS CARD -->
 
-    <div class="mouse-light"></div>
-
-</div>
-
-<!-- Main Card -->
-
-<div class="container">
+<main class="container">
 
     <div class="content">
 
-        <h1>My Playlist 🎧</h1>
+        <!-- HEADER -->
 
-        <p class="subtitle">
-            A little collection of my favorite songs.
-        </p>
+        <header class="header">
+
+            <h1>من اینا رو گوش میدم</h1>
+
+            <p class="subtitle">
+                تو ام اگه خواستی گوش کن
+            </p>
+
+        </header>
+
+        <!-- SPOTIFY PLAYER -->
 
         <iframe
-            data-testid="embed-iframe"
             src="https://open.spotify.com/embed/playlist/0M71dMgD3HFT08FYZ98ryn?utm_source=generator"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy">
         </iframe>
 
-        <div class="footer">
-            MADE WITH MUSIC
+        <!-- BOTTOM BAR -->
+
+        <div class="bottom-bar">
+
+            <div class="footer">
+                MADE WITH MUSIC
+            </div>
+
+            <!-- TELEGRAM -->
+
+            <a
+                class="telegram"
+                href="https://t.me/pfh44"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Telegram Profile">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M21.8 4.2c.2-1-.8-1.8-1.7-1.4L2.7 9.5c-1.2.5-1.1 2.2.2 2.6l4.4 1.4 1.7 5.3c.4 1.2 1.9 1.5 2.7.5l2.5-3.1 4.6 3.4c.9.7 2.2.2 2.4-.9l2.6-14.5ZM9 13l8.7-5.7c.2-.1.4.2.2.4l-7.2 6.7-.3 3.1L9 13Z"/>
+                </svg>
+
+            </a>
+
         </div>
 
     </div>
 
-</div>
+</main>
 
-<!-- Mouse Interaction -->
+<!-- =====================================
+     INTERACTIVE FLUID ENGINE
+===================================== -->
 
 <script>
 
-const root = document.documentElement;
+const canvas = document.getElementById("fluidCanvas");
+const ctx = canvas.getContext("2d");
 
-let mouseX = window.innerWidth / 2;
-let mouseY = window.innerHeight / 2;
+let width = 0;
+let height = 0;
+let dpr = 1;
 
-let currentX = mouseX;
-let currentY = mouseY;
+const pointer = {
+    x: 0,
+    y: 0,
+    active: false
+};
 
-window.addEventListener("pointermove", (event) => {
-    mouseX = event.clientX;
-    mouseY = event.clientY;
-});
+const blobs = [
+    {
+        x: 0.2, y: 0.25,
+        vx: 0, vy: 0,
+        size: 0.48,
+        color: [91, 77, 158],
+        speed: 0.0007
+    },
+    {
+        x: 0.75, y: 0.3,
+        vx: 0, vy: 0,
+        size: 0.42,
+        color: [55, 104, 139],
+        speed: 0.0009
+    },
+    {
+        x: 0.5, y: 0.8,
+        vx: 0, vy: 0,
+        size: 0.43,
+        color: [125, 78, 123],
+        speed: 0.0006
+    },
+    {
+        x: 0.9, y: 0.8,
+        vx: 0, vy: 0,
+        size: 0.38,
+        color: [52, 94, 105],
+        speed: 0.0008
+    }
+];
 
-function animateMouse() {
+function resize() {
 
-    currentX += (mouseX - currentX) * 0.09;
-    currentY += (mouseY - currentY) * 0.09;
+    width = window.innerWidth;
+    height = window.innerHeight;
 
-    root.style.setProperty(
-        "--mouse-x",
-        currentX + "px"
-    );
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    root.style.setProperty(
-        "--mouse-y",
-        currentY + "px"
-    );
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
 
-    requestAnimationFrame(animateMouse);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-animateMouse();
+window.addEventListener("resize", resize);
+resize();
+
+/* Mouse position */
+
+window.addEventListener("pointermove", e => {
+
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+
+});
+
+window.addEventListener("pointerleave", () => {
+    pointer.active = false;
+});
+
+/* Smooth organic fluid animation */
+
+let time = 0;
+
+function drawBlob(blob, index) {
+
+    const baseX = blob.x * width;
+    const baseY = blob.y * height;
+
+    const radius = Math.max(width, height) * blob.size;
+
+    const points = 48;
+
+    const dx = pointer.x - baseX;
+    const dy = pointer.y - baseY;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    const influence = pointer.active
+        ? Math.max(0, 1 - distance / 600)
+        : 0;
+
+    ctx.beginPath();
+
+    for (let i = 0; i <= points; i++) {
+
+        const angle = (i / points) * Math.PI * 2;
+
+        const wave =
+            Math.sin(angle * 3 + time * blob.speed * 1000 + index) * 0.09 +
+            Math.cos(angle * 5 - time * 0.0007) * 0.055 +
+            Math.sin(angle * 2 + time * 0.0005) * 0.06;
+
+        let localRadius = radius * (1 + wave);
+
+        /* Mouse physically pushes the fluid shape */
+
+        const px = baseX + Math.cos(angle) * localRadius;
+        const py = baseY + Math.sin(angle) * localRadius;
+
+        const vx = px - pointer.x;
+        const vy = py - pointer.y;
+
+        const vertexDistance = Math.sqrt(vx * vx + vy * vy);
+
+        let push = 0;
+
+        if (pointer.active && vertexDistance < 300) {
+            push = Math.pow(1 - vertexDistance / 300, 2) * 85 * influence;
+        }
+
+        const finalX = px + (vertexDistance ? vx / vertexDistance * push : 0);
+        const finalY = py + (vertexDistance ? vy / vertexDistance * push : 0);
+
+        if (i === 0) {
+            ctx.moveTo(finalX, finalY);
+        } else {
+            ctx.lineTo(finalX, finalY);
+        }
+    }
+
+    ctx.closePath();
+
+    const color = blob.color;
+
+    const gradient = ctx.createRadialGradient(
+        baseX - radius * 0.2,
+        baseY - radius * 0.2,
+        radius * 0.05,
+        baseX,
+        baseY,
+        radius
+    );
+
+    gradient.addColorStop(
+        0,
+        `rgba(${color[0]},${color[1]},${color[2]},0.48)`
+    );
+
+    gradient.addColorStop(
+        0.5,
+        `rgba(${color[0]},${color[1]},${color[2]},0.23)`
+    );
+
+    gradient.addColorStop(
+        1,
+        `rgba(${color[0]},${color[1]},${color[2]},0)`
+    );
+
+    ctx.fillStyle = gradient;
+
+    ctx.filter = "blur(35px)";
+    ctx.fill();
+
+    ctx.filter = "none";
+}
+
+/* Move entire color fields away from cursor */
+
+function updateBlobs() {
+
+    blobs.forEach(blob => {
+
+        const bx = blob.x * width;
+        const by = blob.y * height;
+
+        if (pointer.active) {
+
+            const dx = bx - pointer.x;
+            const dy = by - pointer.y;
+
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 550 && distance > 1) {
+
+                const force = (1 - distance / 550) * 0.0008;
+
+                blob.vx += (dx / distance) * force * width;
+                blob.vy += (dy / distance) * force * height;
+
+            }
+        }
+
+        blob.vx *= 0.94;
+        blob.vy *= 0.94;
+
+        blob.x += blob.vx / width;
+        blob.y += blob.vy / height;
+
+        /* Keep blobs inside the visible area */
+
+        blob.x = Math.max(-0.2, Math.min(1.2, blob.x));
+        blob.y = Math.max(-0.2, Math.min(1.2, blob.y));
+
+    });
+}
+
+/* Animation loop */
+
+let lastFrame = 0;
+
+function animate(timestamp) {
+
+    const delta = Math.min(timestamp - lastFrame || 16, 32);
+    lastFrame = timestamp;
+
+    time += delta;
+
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.fillStyle = "#090b12";
+    ctx.fillRect(0, 0, width, height);
+
+    updateBlobs();
+
+    blobs.forEach((blob, index) => {
+        drawBlob(blob, index);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    requestAnimationFrame(animate);
+} else {
+    blobs.forEach((blob, index) => drawBlob(blob, index));
+}
 
 </script>
 
